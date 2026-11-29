@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qualcomm Modem WebUI</title>
+  <link rel="stylesheet" href="theme/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <h1>Modem Panel</h1>
+        <span class="subtitle" id="headerDevice">Qualcomm KernelSU Control</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn-icon" onclick="toggleTheme()" id="themeBtn" title="Ganti Tema">☀️ Terang</button>
+        <button type="button" class="btn-icon danger hidden" onclick="logout()" id="logoutBtn">Keluar</button>
+      </div>
+    </header>
+
+    <!-- Login View (Centered on Mobile & Desktop) -->
+    <div class="login-wrapper" id="loginView">
+      <section class="card login-box">
+        <h2>Autentikasi WebUI</h2>
+        <p class="hint">Masuk menggunakan akun panel modem (bawaan: <b>default</b> / <b>default</b>).</p>
+        <label for="loginUser">Username</label>
+        <input type="text" id="loginUser" placeholder="default" autocomplete="username" />
+        <label for="loginPass">Password</label>
+        <input type="password" id="loginPass" placeholder="default" autocomplete="current-password" />
+        <button type="button" class="btn-primary" onclick="doLogin()">Masuk ke Panel</button>
+      </section>
+    </div>
+
+    <!-- Main Authenticated Workspace -->
+    <main id="mainView" class="workspace hidden">
+      <!-- Responsive Navbar (Top Bar on Mobile, Left Sidebar on Desktop) -->
+      <aside class="sidebar">
+        <nav class="navbar" aria-label="Navigasi Utama">
+          <button type="button" class="nav-item active" data-tab="tabDevice" onclick="switchTab(this, 'tabDevice')">
+            <span class="nav-icon">📱</span>
+            <span>Perangkat</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="tabHotspot" onclick="switchTab(this, 'tabHotspot')">
+            <span class="nav-icon">📡</span>
+            <span>Hotspot</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="tabNetwork" onclick="switchTab(this, 'tabNetwork')">
+            <span class="nav-icon">📶</span>
+            <span>Band Jaringan</span>
+          </button>
+        </nav>
+      </aside>
+
+      <!-- Content Area -->
+      <div class="content-area">
+        <!-- TAB 1: INFORMASI PERANGKAT & KEAMANAN -->
+        <section id="tabDevice" class="tab-panel">
+          <div class="panel-grid">
+            <div class="card">
+              <div class="card-head">
+                <h2>Informasi Perangkat</h2>
+                <button type="button" class="btn-sm" onclick="loadDeviceInfo()">Refresh</button>
+              </div>
+              <div class="info-grid">
+                <div class="info-item">
+                  <span class="label">Nama Perangkat</span>
+                  <strong id="devModel">-</strong>
+                </div>
+                <div class="info-item">
+                  <span class="label">Chipset / OS</span>
+                  <strong id="devPlatform">-</strong>
+                </div>
+                <div class="info-item">
+                  <span class="label">Baterai & Suhu</span>
+                  <strong id="devBattery">-</strong>
+                </div>
+                <div class="info-item full">
+                  <span class="label">Alamat IP Akses (HTTP)</span>
+                  <strong id="devIps">-</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Perangkat Terhubung (<span id="clientCount">0</span>)</h2>
+                <button type="button" class="btn-sm" onclick="loadDeviceInfo()">Scan Ulang</button>
+              </div>
+              <div id="clientList" class="client-list">
+                <p class="hint">Memuat daftar perangkat...</p>
+              </div>
+            </div>
+
+            <div class="card span-full">
+              <h2>Ubah Akses Login WebUI</h2>
+              <div class="form-grid-2">
+                <div>
+                  <label for="newWebUser">Username Baru</label>
+                  <input type="text" id="newWebUser" placeholder="Masukkan username baru" />
+                </div>
+                <div>
+                  <label for="newWebPass">Password Baru</label>
+                  <input type="password" id="newWebPass" placeholder="Masukkan password baru" />
+                </div>
+              </div>
+              <button type="button" class="btn-primary btn-auto-desktop" onclick="updateAuth()">Simpan</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: KONTROL HOTSPOT & FREKUENSI 2.4 / 5 GHZ -->
+        <section id="tabHotspot" class="tab-panel hidden">
+          <div class="panel-grid">
+            <div class="card">
+              <h2>Kontrol Daya Hotspot</h2>
+              <p class="hint">Nyalakan atau matikan pemancar Wi-Fi tethering secara instan.</p>
+              <div class="btn-row">
+                <button type="button" class="btn-success" onclick="toggleHotspot('on')">Nyalakan Hotspot</button>
+                <button type="button" class="btn-danger" onclick="toggleHotspot('off')">Matikan Hotspot</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>Konfigurasi SSID & Pita Frekuensi</h2>
+              <label for="hsSsid">Nama Hotspot (SSID)</label>
+              <input type="text" id="hsSsid" placeholder="Contoh: ModemQualcomm" />
+
+              <label for="hsPass">Password Hotspot (Min. 8 Karakter)</label>
+              <input type="text" id="hsPass" placeholder="Contoh: 12345678" />
+
+              <label>Frekuensi AP (Band Wi-Fi)</label>
+              <div class="band-radio-group">
+                <label class="radio-card">
+                  <input type="radio" name="hsBand" value="2" checked />
+                  <span><b>2.4 GHz</b><small>Jangkauan luas & stabil</small></span>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="hsBand" value="5" />
+                  <span><b>5 GHz</b><small>Kecepatan tinggi & minim interferensi</small></span>
+                </label>
+              </div>
+
+              <button type="button" class="btn-primary" onclick="saveHotspotConfig()">Terapkan & Nyalakan Hotspot</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: PEMILIHAN JARINGAN & QUALCOMM BAND LOCK -->
+        <section id="tabNetwork" class="tab-panel hidden">
+          <div class="panel-grid">
+            <div class="card">
+              <h2>Mode Jaringan Seluler</h2>
+              <p class="hint">Kunci teknologi jaringan untuk mencegah sinyal turun ke 3G/2G.</p>
+              <label for="netMode">Preferensi Jaringan</label>
+              <select id="netMode">
+                <option value="lte_only">4G LTE Only (Kunci 4G)</option>
+                <option value="3g_4g">3G / 4G Preferred</option>
+                <option value="auto">Otomatis (5G / 4G / 3G)</option>
+              </select>
+              <button type="button" class="btn-primary" onclick="applyNetworkMode()">Terapkan Mode Jaringan</button>
+            </div>
+
+            <div class="card">
+              <h2>Kunci Band LTE (Chipset Qualcomm)</h2>
+              <p class="hint">Pilih satu atau kombinasi beberapa band (Carrier Aggregation), lalu tekan terapkan.</p>
+              <div class="qc-band-grid" id="qcBandGrid">
+                <button type="button" class="qc-band-btn" data-band="B1" onclick="toggleBandChip(this)">
+                  <b>Band 1</b><span>2100 MHz (FDD)</span>
+                </button>
+                <button type="button" class="qc-band-btn" data-band="B3" onclick="toggleBandChip(this)">
+                  <b>Band 3</b><span>1800 MHz (FDD)</span>
+                </button>
+                <button type="button" class="qc-band-btn" data-band="B5" onclick="toggleBandChip(this)">
+                  <b>Band 5</b><span>850 MHz (FDD)</span>
+                </button>
+                <button type="button" class="qc-band-btn" data-band="B8" onclick="toggleBandChip(this)">
+                  <b>Band 8</b><span>900 MHz (FDD)</span>
+                </button>
+                <button type="button" class="qc-band-btn" data-band="B40" onclick="toggleBandChip(this)">
+                  <b>Band 40</b><span>2300 MHz (TDD)</span>
+                </button>
+                <button type="button" class="qc-band-btn reset" onclick="resetAllBands()">
+                  <b>Semua Band</b><span>Reset Default</span>
+                </button>
+              </div>
+              <button type="button" class="btn-primary" onclick="applyQualcommBands()">Kunci Band Terpilih</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="theme/app.js"></script>
+</body>
+</html>
