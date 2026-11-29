@@ -8,54 +8,44 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header -->
     <header class="topbar">
       <div class="brand">
         <h1>Modem Panel</h1>
-        <span class="subtitle" id="headerDevice">Qualcomm KernelSU Control</span>
+        <span class="subtitle" id="headerDevice">Qualcomm Modem</span>
+        <span class="welcome-text hidden" id="welcomeText">Selamat datang, <b id="welcomeUser">-</b></span>
       </div>
       <div class="topbar-actions">
-        <button type="button" class="btn-icon" onclick="toggleTheme()" id="themeBtn" title="Ganti Tema">☀️ Terang</button>
+        <button type="button" class="btn-icon" onclick="toggleTheme()" id="themeBtn" title="Ganti Tema">Terang</button>
         <button type="button" class="btn-icon danger hidden" onclick="logout()" id="logoutBtn">Keluar</button>
       </div>
     </header>
 
-    <!-- Login View (Centered on Mobile & Desktop) -->
+    <!-- Login View (hanya password) -->
     <div class="login-wrapper" id="loginView">
       <section class="card login-box">
-        <h2>Autentikasi WebUI</h2>
-        <p class="hint">Masuk menggunakan akun panel modem (bawaan: <b>default</b> / <b>default</b>).</p>
-        <label for="loginUser">Username</label>
-        <input type="text" id="loginUser" placeholder="default" autocomplete="username" />
+        <h2>Autentikasi</h2>
+        <p class="hint">Masukkan password panel modem </p>
+        <p class="hint"> (bawaan : <b>default</b>).</p>
+        
         <label for="loginPass">Password</label>
-        <input type="password" id="loginPass" placeholder="default" autocomplete="current-password" />
+        <input type="password" id="loginPass" placeholder="Masukkan password"
+               autocomplete="current-password"
+               onkeydown="if(event.key==='Enter'){doLogin();}" />
         <button type="button" class="btn-primary" onclick="doLogin()">Masuk ke Panel</button>
       </section>
     </div>
 
-    <!-- Main Authenticated Workspace -->
     <main id="mainView" class="workspace hidden">
-      <!-- Responsive Navbar (Top Bar on Mobile, Left Sidebar on Desktop) -->
       <aside class="sidebar">
         <nav class="navbar" aria-label="Navigasi Utama">
-          <button type="button" class="nav-item active" data-tab="tabDevice" onclick="switchTab(this, 'tabDevice')">
-            <span class="nav-icon">📱</span>
-            <span>Perangkat</span>
-          </button>
-          <button type="button" class="nav-item" data-tab="tabHotspot" onclick="switchTab(this, 'tabHotspot')">
-            <span class="nav-icon">📡</span>
-            <span>Hotspot</span>
-          </button>
-          <button type="button" class="nav-item" data-tab="tabNetwork" onclick="switchTab(this, 'tabNetwork')">
-            <span class="nav-icon">📶</span>
-            <span>Band Jaringan</span>
-          </button>
+          <button type="button" class="nav-item active" data-tab="tabDevice" onclick="switchTab(this, 'tabDevice')">Perangkat</button>
+          <button type="button" class="nav-item" data-tab="tabHotspot" onclick="switchTab(this, 'tabHotspot')">Hotspot</button>
+          <button type="button" class="nav-item" data-tab="tabNetwork" onclick="switchTab(this, 'tabNetwork')">Band Jaringan</button>
         </nav>
       </aside>
 
-      <!-- Content Area -->
       <div class="content-area">
-        <!-- TAB 1: INFORMASI PERANGKAT & KEAMANAN -->
+        <!-- TAB 1 -->
         <section id="tabDevice" class="tab-panel">
           <div class="panel-grid">
             <div class="card">
@@ -71,10 +61,6 @@
                 <div class="info-item">
                   <span class="label">Chipset / OS</span>
                   <strong id="devPlatform">-</strong>
-                </div>
-                <div class="info-item">
-                  <span class="label">Baterai & Suhu</span>
-                  <strong id="devBattery">-</strong>
                 </div>
                 <div class="info-item full">
                   <span class="label">Alamat IP Akses (HTTP)</span>
@@ -94,11 +80,55 @@
             </div>
 
             <div class="card span-full">
-              <h2>Ubah Akses Login WebUI</h2>
+              <div class="card-head">
+                <h2>Status Perangkat (Real-time)</h2>
+                <span class="live-indicator"><span class="live-dot"></span> LIVE</span>
+              </div>
+              <div class="stat-grid">
+                <div class="stat-item">
+                  <div class="stat-head">
+                    <span class="stat-label">Baterai</span>
+                    <span class="stat-value" id="batVal">-</span>
+                  </div>
+                  <div class="progress"><div class="progress-fill" id="batBar"></div></div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-head">
+                    <span class="stat-label">Suhu Baterai</span>
+                    <span class="stat-value" id="tempVal">-</span>
+                  </div>
+                  <div class="progress"><div class="progress-fill" id="tempBar"></div></div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-head">
+                    <span class="stat-label">CPU <span id="cpuModel" class="cpu-model-name">-</span></span>
+                    <span class="stat-value" id="cpuVal">-</span>
+                  </div>
+                  <div class="progress"><div class="progress-fill" id="cpuBar"></div></div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-head">
+                    <span class="stat-label">RAM</span>
+                    <span class="stat-value" id="ramVal">-</span>
+                  </div>
+                  <div class="progress"><div class="progress-fill" id="ramBar"></div></div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-head">
+                    <span class="stat-label">Penyimpanan Internal</span>
+                    <span class="stat-value" id="storVal">-</span>
+                  </div>
+                  <div class="progress"><div class="progress-fill" id="storBar"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card span-full">
+              <h2>Ubah Kredensial Login</h2>
               <div class="form-grid-2">
                 <div>
-                  <label for="newWebUser">Username Baru</label>
-                  <input type="text" id="newWebUser" placeholder="Masukkan username baru" />
+                  <label for="newWebUser">Username Baru (opsional)</label>
+                  <input type="text" id="newWebUser" placeholder="Kosongkan untuk tetap" />
                 </div>
                 <div>
                   <label for="newWebPass">Password Baru</label>
@@ -110,26 +140,23 @@
           </div>
         </section>
 
-        <!-- TAB 2: KONTROL HOTSPOT & FREKUENSI 2.4 / 5 GHZ -->
+        <!-- TAB 2 -->
         <section id="tabHotspot" class="tab-panel hidden">
           <div class="panel-grid">
             <div class="card">
               <h2>Kontrol Daya Hotspot</h2>
-              <p class="hint">Nyalakan atau matikan pemancar Wi-Fi tethering secara instan.</p>
+              <p class="hint">Nyalakan atau matikan pemancar Wi-Fi tethering.</p>
               <div class="btn-row">
                 <button type="button" class="btn-success" onclick="toggleHotspot('on')">Nyalakan Hotspot</button>
                 <button type="button" class="btn-danger" onclick="toggleHotspot('off')">Matikan Hotspot</button>
               </div>
             </div>
-
             <div class="card">
               <h2>Konfigurasi SSID & Pita Frekuensi</h2>
               <label for="hsSsid">Nama Hotspot (SSID)</label>
               <input type="text" id="hsSsid" placeholder="Contoh: ModemQualcomm" />
-
               <label for="hsPass">Password Hotspot (Min. 8 Karakter)</label>
               <input type="text" id="hsPass" placeholder="Contoh: 12345678" />
-
               <label>Frekuensi AP (Band Wi-Fi)</label>
               <div class="band-radio-group">
                 <label class="radio-card">
@@ -138,21 +165,20 @@
                 </label>
                 <label class="radio-card">
                   <input type="radio" name="hsBand" value="5" />
-                  <span><b>5 GHz</b><small>Kecepatan tinggi & minim interferensi</small></span>
+                  <span><b>5 GHz</b><small>Kecepatan tinggi, minim interferensi</small></span>
                 </label>
               </div>
-
               <button type="button" class="btn-primary" onclick="saveHotspotConfig()">Terapkan & Nyalakan Hotspot</button>
             </div>
           </div>
         </section>
 
-        <!-- TAB 3: PEMILIHAN JARINGAN & QUALCOMM BAND LOCK -->
+        <!-- TAB 3 -->
         <section id="tabNetwork" class="tab-panel hidden">
           <div class="panel-grid">
             <div class="card">
               <h2>Mode Jaringan Seluler</h2>
-              <p class="hint">Kunci teknologi jaringan untuk mencegah sinyal turun ke 3G/2G.</p>
+              <p class="hint">Kunci teknologi jaringan untuk mencegah turun ke 3G/2G.</p>
               <label for="netMode">Preferensi Jaringan</label>
               <select id="netMode">
                 <option value="lte_only">4G LTE Only (Kunci 4G)</option>
@@ -161,10 +187,9 @@
               </select>
               <button type="button" class="btn-primary" onclick="applyNetworkMode()">Terapkan Mode Jaringan</button>
             </div>
-
             <div class="card">
               <h2>Kunci Band LTE (Chipset Qualcomm)</h2>
-              <p class="hint">Pilih satu atau kombinasi beberapa band (Carrier Aggregation), lalu tekan terapkan.</p>
+              <p class="hint">Pilih kombinasi band (Carrier Aggregation), lalu terapkan.</p>
               <div class="qc-band-grid" id="qcBandGrid">
                 <button type="button" class="qc-band-btn" data-band="B1" onclick="toggleBandChip(this)">
                   <b>Band 1</b><span>2100 MHz (FDD)</span>
